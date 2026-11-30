@@ -59,6 +59,30 @@ export default function Home() {
     });
   }
 
+  function removeFavorite(u) {
+    if (!confirm('Remover dos favoritos?')) return;
+    setFavorites(prev => {
+      const next = prev.filter(x => x !== u);
+      localStorage.setItem('soliato-favorites', JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function removeFromHistory(u) {
+    if (!confirm('Remover do histórico?')) return;
+    setHistory(prev => {
+      const next = prev.filter(x => x !== u);
+      localStorage.setItem('soliato-history', JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function clearHistory() {
+    if (!confirm('Limpar todo o histórico?')) return;
+    setHistory([]);
+    localStorage.removeItem('soliato-history');
+  }
+
   const d = DEVICES[device];
   const w = orientation === 'portrait' ? d.w : d.h;
   const h = orientation === 'portrait' ? d.h : d.w;
@@ -181,7 +205,7 @@ export default function Home() {
                   </button>
                   <button
                     className="px-2 py-1 text-xs bg-red-600 rounded"
-                    onClick={() => toggleFavorite(f)}
+                    onClick={() => removeFavorite(f)}
                     title="Remover"
                   >
                     ×
