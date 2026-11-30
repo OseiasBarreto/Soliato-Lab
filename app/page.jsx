@@ -37,6 +37,12 @@ export default function Home() {
   const [autoZoom, setAutoZoom] = useState(true);
   const [avail, setAvail] = useState({ w: 800, h: 800 });
   const [showRecents, setShowRecents] = useState(false);
+  const [view, setView] = useState('preview'); // 'projects' | 'preview'
+  const [projects, setProjects] = useState([]);
+  const [navStack, setNavStack] = useState([]);
+  const [navIndex, setNavIndex] = useState(-1);
+  const [newProject, setNewProject] = useState({ name: '', cwd: '', port: '3001', command: 'npm run dev' });
+  const [runMsg, setRunMsg] = useState('');
   const [url, setUrl] = useState('http://127.0.0.1:3001');
   const [inputUrl, setInputUrl] = useState('http://127.0.0.1:3001');
   const [theme, setTheme] = useState('light');
@@ -64,6 +70,57 @@ export default function Home() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  useEffect(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem('soliato-projects') || '[]');
+      setProjects(p);
+    } catch {}
+  }, []);
+
+  function saveProjects(next) {
+    setProjects(next);
+    localStorage.setItem('soliato-projects', JSON.stringify(next));
+  }
+
+  function addProject() {
+    if (!newProject.name || !newProject.cwd) {
+      setRunMsg('Preencha nome e caminho do projeto.');
+      return;
+    }
+    const p = { ...newProject, id: Date.now().toString() };
+    saveProjects([p, ...projects]);
+    setNewProject({ name: '', cwd: '', port: '3001', command: 'npm run dev' });
+    setRunMsg('Projeto cadastrado.');
+  }
+
+  function removeProject(id) {
+    if (!confirm('Remover este projeto?')) return;
+    saveProjects(projects.filter(p => p.id !== id));
+  }
+
+  async function runProject(p) {
+    setRunMsg(`Iniciando ${p.name} na porta ${p.port}...`);
+    try {
+      const res = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cwd: p.cwd, command: p.command, port: p.port }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'erro');
+      setRunMsg(`Servidor iniciado (PID ${data.pid}). Abrindo...`);
+      setTimeout(() => openProject(p), 2500);
+    } catch (e) {
+      setRunMsg(`Falha ao iniciar: ${e.message}`);
+    }
+  }
+
+  function openProject(p) {
+    const u = `http://127.0.0.1:${p.port}`;
+    navigate(u);
+    setView('preview');
+  }
 
   function addToHistory(u) {
     setHistory(prev => {
@@ -140,28 +197,34 @@ export default function Home() {
     if (iframeRef.current) iframeRef.current.src = iframeRef.current.src;
   }
 
+  function navigate(u) {
+    setNavStack(prev => {
+      const next = prev.slice(0, navIndex + 1);
+      next.push(u);
+      setNavIndex(next.length - 1);
+      return next;
+    });
+    setInputUrl(u);
+    setUrl(u);
+  }
+
   function goBack() {
+    if (navIndex > 0) {
+      const ni = navIndex - 1;
+      setNavIndex(ni);
+      const u = navStack[ni];
+      setInputUrl(u);
+      setUrl(u);
+      return;
+    }
+    // tenta o histórico real do iframe (só funciona se same-origin)
     try {
       iframeRef.current?.contentWindow?.history?.back();
-      return;
     } catch {}
-    // fallback: histórico interno
-    if (history.length > 1) {
-      const prev = history[1];
-      setInputUrl(prev);
-      setUrl(prev);
-    }
   }
 
   function goHome() {
-    try {
-      const origin = new URL(url).origin;
-      setInputUrl(origin);
-      setUrl(origin);
-    } catch {
-      setInputUrl('http://127.0.0.1:3001');
-      setUrl('http://127.0.0.1:3001');
-    }
+    setView('projects');
     setShowRecents(false);
   }
 
@@ -260,7 +323,7 @@ export default function Home() {
             />
             <button
               className="px-3 py-2 bg-indigo-600 rounded font-semibold"
-              onClick={() => setUrl(inputUrl)}
+              onClick={() => navigate(inputUrl)}
             >
               Ir
             </button>
@@ -281,7 +344,7 @@ export default function Home() {
                 <div key={f} className="flex items-center gap-1">
                   <button
                     className="flex-1 text-xs text-left truncate bg-slate-800 hover:bg-slate-700 rounded p-1"
-                    onClick={() => { setInputUrl(f); setUrl(f); }}
+                    onClick={() => navigate(f)}
                   >
                     {f}
                   </button>
@@ -306,7 +369,7 @@ export default function Home() {
                 <div key={h} className="flex items-center gap-1">
                   <button
                     className="flex-1 text-xs text-left truncate bg-slate-800 hover:bg-slate-700 rounded p-1"
-                    onClick={() => { setInputUrl(h); setUrl(h); }}
+                    onClick={() => navigate(h)}
                   >
                     {h}
                   </button>
@@ -359,8 +422,76 @@ export default function Home() {
         </div>
       </aside>
 
-      {/* Área de preview */}
+      {/* Área de preview / projetos */}
       <main ref={mainRef} className="flex-1 min-h-0 flex items-center justify-center bg-slate-900 overflow-auto p-4 md:p-8">
+        {view === 'projects' ? (
+          <div className="w-full max-w-2xl flex flex-col gap-4">
+            <h2 className="text-xl font-bold text-indigo-400">Projetos</h2>
+            <p className="text-xs text-slate-400">
+              Cadastre um projeto, informe o caminho e a porta. O Soliato Lab inicia o servidor e abre o preview.
+            </p>
+
+            <div className="bg-slate-800 rounded p-3 flex flex-col gap-2">
+              <input
+                className="bg-slate-900 border border-slate-600 rounded p-2 text-sm"
+                placeholder="Nome do projeto"
+                value={newProject.name}
+                onChange={e => setNewProject({ ...newProject, name: e.target.value })}
+              />
+              <input
+                className="bg-slate-900 border border-slate-600 rounded p-2 text-sm"
+                placeholder="Caminho (ex.: C:\\projetos\\meu-app)"
+                value={newProject.cwd}
+                onChange={e => setNewProject({ ...newProject, cwd: e.target.value })}
+              />
+              <div className="flex gap-2">
+                <input
+                  className="w-24 bg-slate-900 border border-slate-600 rounded p-2 text-sm"
+                  placeholder="Porta"
+                  value={newProject.port}
+                  onChange={e => setNewProject({ ...newProject, port: e.target.value })}
+                />
+                <input
+                  className="flex-1 bg-slate-900 border border-slate-600 rounded p-2 text-sm"
+                  placeholder="Comando (ex.: npm run dev)"
+                  value={newProject.command}
+                  onChange={e => setNewProject({ ...newProject, command: e.target.value })}
+                />
+              </div>
+              <button className="py-2 bg-indigo-600 rounded font-semibold" onClick={addProject}>
+                Cadastrar projeto
+              </button>
+              {runMsg && <p className="text-xs text-emerald-400">{runMsg}</p>}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              {projects.map(p => (
+                <div key={p.id} className="bg-slate-800 rounded p-3 flex items-center gap-2">
+                  <div className="flex-1 min-w-0">
+                    <strong className="block text-sm truncate">{p.name}</strong>
+                    <span className="text-xs text-slate-400 truncate block">{p.cwd} · porta {p.port}</span>
+                  </div>
+                  <button className="px-2 py-1 text-xs bg-emerald-600 rounded" onClick={() => runProject(p)}>
+                    Rodar
+                  </button>
+                  <button className="px-2 py-1 text-xs bg-slate-600 rounded" onClick={() => openProject(p)}>
+                    Abrir
+                  </button>
+                  <button className="px-2 py-1 text-xs bg-red-600 rounded" onClick={() => removeProject(p.id)}>
+                    ×
+                  </button>
+                </div>
+              ))}
+              {projects.length === 0 && (
+                <p className="text-xs text-slate-500">Nenhum projeto cadastrado ainda.</p>
+              )}
+            </div>
+
+            <button className="py-2 bg-slate-700 rounded" onClick={() => setView('preview')}>
+              Voltar ao preview
+            </button>
+          </div>
+        ) : (
         <div
           style={{
             width: (w + d.bezel * 2) * effZoom,
@@ -496,7 +627,7 @@ export default function Home() {
               {history.map(h => (
                 <button
                   key={h}
-                  onClick={() => { setInputUrl(h); setUrl(h); setShowRecents(false); }}
+                  onClick={() => { navigate(h); setShowRecents(false); }}
                   style={{
                     textAlign: 'left',
                     background: 'rgba(30,41,59,0.9)',
@@ -517,6 +648,7 @@ export default function Home() {
             </div>
           )}
         </div>
+        )}
       </main>
     </div>
   );
