@@ -281,10 +281,11 @@ export default function Home() {
       <main className="flex-1 min-h-0 flex items-center justify-center bg-slate-900 overflow-auto p-4 md:p-8">
         <div
           style={{
-            width: w * zoom,
-            height: h * zoom,
+            width: (w + d.bezel * 2) * zoom,
+            height: (h + d.bezel * 2) * zoom,
             borderRadius: d.radius * zoom,
             border: `${d.bezel * zoom}px solid #1f2937`,
+            boxSizing: 'border-box',
             boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)',
             overflow: 'hidden',
             background: theme === 'dark' ? '#0f172a' : '#ffffff',
