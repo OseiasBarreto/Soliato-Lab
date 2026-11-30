@@ -13,3 +13,30 @@ body {
   color: var(--text);
   font-family: system-ui, sans-serif;
 }
+
+/* ── Tema claro do Soliato Lab ── */
+[data-lab="light"] {
+  --bg: #f1f5f9;
+  --panel: #ffffff;
+  --text: #0f172a;
+  --accent: #4f46e5;
+}
+
+[data-lab="light"] .bg-slate-900 { background-color: #f1f5f9 !important; }
+[data-lab="light"] .bg-slate-800 { background-color: #ffffff !important; }
+[data-lab="light"] .bg-slate-700 { background-color: #e2e8f0 !important; }
+[data-lab="light"] .bg-slate-600 { background-color: #cbd5e1 !important; }
+[data-lab="light"] .border-slate-700 { border-color: #cbd5e1 !important; }
+[data-lab="light"] .border-slate-600 { border-color: #cbd5e1 !important; }
+[data-lab="light"] .text-slate-400 { color: #475569 !important; }
+[data-lab="light"] .text-slate-500 { color: #64748b !important; }
+[data-lab="light"] .text-slate-300 { color: #334155 !important; }
+[data-lab="light"] .text-slate-200 { color: #1e293b !important; }
+[data-lab="light"] .text-indigo-400 { color: #4f46e5 !important; }
+[data-lab="light"] input,
+[data-lab="light"] select,
+[data-lab="light"] textarea {
+  color: #0f172a;
+}
+[data-lab="light"] .bg-black\/90 { background-color: #0f172a !important; }
+
