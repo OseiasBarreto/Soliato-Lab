@@ -85,18 +85,39 @@ export default function Home() {
         </div>
 
         <div>
-          <label className="text-sm font-semibold">URL de preview</label>
-          <input
-            className="w-full mt-1 bg-slate-800 border border-slate-600 rounded p-2 text-sm"
-            value={inputUrl}
-            onChange={e => setInputUrl(e.target.value)}
-          />
-          <button
-            className="mt-2 w-full py-2 bg-indigo-600 rounded font-semibold"
-            onClick={() => setUrl(inputUrl)}
-          >
-            Carregar
-          </button>
+          <label className="text-sm font-semibold">Endereço (navegador mobile)</label>
+          <div className="flex gap-1 mt-1">
+            <button
+              className="px-2 py-2 bg-slate-700 rounded"
+              onClick={() => {
+                try { iframeRef.current?.contentWindow?.history?.back(); } catch {}
+              }}
+              title="Voltar"
+            >
+              ←
+            </button>
+            <button
+              className="px-2 py-2 bg-slate-700 rounded"
+              onClick={() => {
+                try { iframeRef.current?.contentWindow?.history?.forward(); } catch {}
+              }}
+              title="Avançar"
+            >
+              →
+            </button>
+            <input
+              className="flex-1 bg-slate-800 border border-slate-600 rounded p-2 text-sm"
+              value={inputUrl}
+              onChange={e => setInputUrl(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') setUrl(inputUrl); }}
+            />
+            <button
+              className="px-3 py-2 bg-indigo-600 rounded font-semibold"
+              onClick={() => setUrl(inputUrl)}
+            >
+              Ir
+            </button>
+          </div>
         </div>
 
         <div>
