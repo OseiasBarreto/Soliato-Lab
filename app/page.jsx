@@ -14,12 +14,15 @@ export default function Home() {
   const [device, setDevice] = useState('iPhone 14');
   const [orientation, setOrientation] = useState('portrait');
   const [zoom, setZoom] = useState(0.7);
+  const [autoZoom, setAutoZoom] = useState(true);
+  const [avail, setAvail] = useState({ w: 800, h: 800 });
   const [url, setUrl] = useState('http://127.0.0.1:3001');
   const [inputUrl, setInputUrl] = useState('http://127.0.0.1:3001');
   const [theme, setTheme] = useState('light');
   const [history, setHistory] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const iframeRef = useRef(null);
+  const mainRef = useRef(null);
 
   useEffect(() => {
     try {
@@ -28,6 +31,17 @@ export default function Home() {
       setHistory(h);
       setFavorites(f);
     } catch {}
+  }, []);
+
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(entries => {
+      const r = entries[0].contentRect;
+      setAvail({ w: r.width, h: r.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   function addToHistory(u) {
@@ -86,6 +100,13 @@ export default function Home() {
   const d = DEVICES[device];
   const w = orientation === 'portrait' ? d.w : d.h;
   const h = orientation === 'portrait' ? d.h : d.w;
+  const pad = 32;
+  const fitZoom = Math.max(0.15, Math.min(
+    (avail.w - pad) / (w + d.bezel * 2),
+    (avail.h - pad) / (h + d.bezel * 2),
+    1
+  ));
+  const effZoom = autoZoom ? fitZoom : zoom;
 
   useEffect(() => {
     if (iframeRef.current) {
@@ -137,15 +158,26 @@ export default function Home() {
         </div>
 
         <div>
-          <label className="text-sm font-semibold">Zoom: {Math.round(zoom * 100)}%</label>
+          <div className="flex items-center justify-between">
+            <label className="text-sm font-semibold">Zoom: {Math.round(effZoom * 100)}%</label>
+            <label className="flex items-center gap-1 text-xs text-slate-400">
+              <input
+                type="checkbox"
+                checked={autoZoom}
+                onChange={e => setAutoZoom(e.target.checked)}
+              />
+              Auto
+            </label>
+          </div>
           <input
             type="range"
-            min="0.3"
+            min="0.15"
             max="1.2"
             step="0.05"
-            value={zoom}
-            onChange={e => setZoom(parseFloat(e.target.value))}
-            className="w-full mt-1"
+            value={effZoom}
+            disabled={autoZoom}
+            onChange={e => { setAutoZoom(false); setZoom(parseFloat(e.target.value)); }}
+            className="w-full mt-1 disabled:opacity-40"
           />
         </div>
 
@@ -278,13 +310,13 @@ export default function Home() {
       </aside>
 
       {/* Área de preview */}
-      <main className="flex-1 min-h-0 flex items-center justify-center bg-slate-900 overflow-auto p-4 md:p-8">
+      <main ref={mainRef} className="flex-1 min-h-0 flex items-center justify-center bg-slate-900 overflow-auto p-4 md:p-8">
         <div
           style={{
-            width: (w + d.bezel * 2) * zoom,
-            height: (h + d.bezel * 2) * zoom,
-            borderRadius: d.radius * zoom,
-            border: `${d.bezel * zoom}px solid #1f2937`,
+            width: (w + d.bezel * 2) * effZoom,
+            height: (h + d.bezel * 2) * effZoom,
+            borderRadius: d.radius * effZoom,
+            border: `${d.bezel * effZoom}px solid #1f2937`,
             boxSizing: 'border-box',
             boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)',
             overflow: 'hidden',
@@ -299,7 +331,7 @@ export default function Home() {
               width: w,
               height: h,
               border: 'none',
-              transform: `scale(${zoom})`,
+              transform: `scale(${effZoom})`,
               transformOrigin: 'top left',
             }}
             title="preview"
@@ -309,13 +341,13 @@ export default function Home() {
             <div
               style={{
                 position: 'absolute',
-                top: 8 * zoom,
+                top: 8 * effZoom,
                 left: '50%',
                 transform: 'translateX(-50%)',
-                width: 120 * zoom,
-                height: 30 * zoom,
+                width: 120 * effZoom,
+                height: 30 * effZoom,
                 background: '#000',
-                borderRadius: 20 * zoom,
+                borderRadius: 20 * effZoom,
                 zIndex: 10,
               }}
             />
