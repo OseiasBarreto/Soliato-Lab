@@ -415,9 +415,9 @@ export default function Home() {
               alignItems: 'center',
               justifyContent: 'center',
               gap: 18 * effZoom,
-              background: 'rgba(0,0,0,0.55)',
-              backdropFilter: 'blur(6px)',
-              zIndex: 11,
+              background: 'rgba(0,0,0,0.85)',
+              zIndex: 50,
+              pointerEvents: 'auto',
             }}
           >
             {device.includes('iPhone') ? (
@@ -435,9 +435,33 @@ export default function Home() {
               />
             ) : (
               <>
-                <button onClick={goBack} style={{ fontSize: 14 * effZoom, color: '#fff', background: 'none', border: 'none', cursor: 'pointer' }} title="Voltar">◁</button>
-                <button onClick={goHome} style={{ fontSize: 14 * effZoom, color: '#fff', background: 'none', border: 'none', cursor: 'pointer' }} title="Home">○</button>
-                <button onClick={toggleRecents} style={{ fontSize: 14 * effZoom, color: '#fff', background: 'none', border: 'none', cursor: 'pointer' }} title="Recentes">□</button>
+                <button
+                  onClick={goBack}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
+                  title="Voltar"
+                >
+                  <svg width={18 * effZoom} height={18 * effZoom} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M15 18l-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  onClick={goHome}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
+                  title="Home"
+                >
+                  <svg width={16 * effZoom} height={16 * effZoom} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2">
+                    <circle cx="12" cy="12" r="9" />
+                  </svg>
+                </button>
+                <button
+                  onClick={toggleRecents}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
+                  title="Recentes"
+                >
+                  <svg width={15 * effZoom} height={15 * effZoom} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2">
+                    <rect x="4" y="4" width="16" height="16" rx="1" />
+                  </svg>
+                </button>
               </>
             )}
           </div>
