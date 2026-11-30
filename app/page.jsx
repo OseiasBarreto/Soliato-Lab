@@ -99,9 +99,9 @@ export default function Home() {
   }
 
   return (
-    <div className="flex h-screen">
+    <div className="flex flex-col md:flex-row h-screen">
       {/* Painel de controles */}
-      <aside className="w-80 border-r border-slate-700 p-4 overflow-y-auto flex flex-col gap-4">
+      <aside className="w-full md:w-80 border-b md:border-b-0 md:border-r border-slate-700 p-4 overflow-y-auto flex flex-col gap-4 max-h-[45vh] md:max-h-none shrink-0">
         <h1 className="text-xl font-bold text-indigo-400">Soliato Lab</h1>
         <p className="text-xs text-slate-400">Simulador mobile em tempo real</p>
 
@@ -278,7 +278,7 @@ export default function Home() {
       </aside>
 
       {/* Área de preview */}
-      <main className="flex-1 flex items-center justify-center bg-slate-900 overflow-auto p-8">
+      <main className="flex-1 min-h-0 flex items-center justify-center bg-slate-900 overflow-auto p-4 md:p-8">
         <div
           style={{
             width: w * zoom,
