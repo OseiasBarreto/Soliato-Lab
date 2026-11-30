@@ -36,6 +36,7 @@ export default function Home() {
   const [zoom, setZoom] = useState(0.7);
   const [autoZoom, setAutoZoom] = useState(true);
   const [avail, setAvail] = useState({ w: 800, h: 800 });
+  const [showRecents, setShowRecents] = useState(false);
   const [url, setUrl] = useState('http://127.0.0.1:3001');
   const [inputUrl, setInputUrl] = useState('http://127.0.0.1:3001');
   const [theme, setTheme] = useState('light');
@@ -137,6 +138,35 @@ export default function Home() {
 
   function reload() {
     if (iframeRef.current) iframeRef.current.src = iframeRef.current.src;
+  }
+
+  function goBack() {
+    try {
+      iframeRef.current?.contentWindow?.history?.back();
+      return;
+    } catch {}
+    // fallback: histórico interno
+    if (history.length > 1) {
+      const prev = history[1];
+      setInputUrl(prev);
+      setUrl(prev);
+    }
+  }
+
+  function goHome() {
+    try {
+      const origin = new URL(url).origin;
+      setInputUrl(origin);
+      setUrl(origin);
+    } catch {
+      setInputUrl('http://127.0.0.1:3001');
+      setUrl('http://127.0.0.1:3001');
+    }
+    setShowRecents(false);
+  }
+
+  function toggleRecents() {
+    setShowRecents(v => !v);
   }
 
   return (
@@ -391,23 +421,77 @@ export default function Home() {
             }}
           >
             {device.includes('iPhone') ? (
-              <div
+              <button
+                onClick={goHome}
                 style={{
                   width: 120 * effZoom,
                   height: 4 * effZoom,
                   borderRadius: 2 * effZoom,
                   background: 'rgba(255,255,255,0.85)',
+                  border: 'none',
+                  cursor: 'pointer',
                 }}
-                title="Barra de gestos"
+                title="Ir para o início"
               />
             ) : (
               <>
-                <span style={{ fontSize: 14 * effZoom, color: '#fff' }} title="Voltar">◁</span>
-                <span style={{ fontSize: 14 * effZoom, color: '#fff' }} title="Home">○</span>
-                <span style={{ fontSize: 14 * effZoom, color: '#fff' }} title="Recentes">□</span>
+                <button onClick={goBack} style={{ fontSize: 14 * effZoom, color: '#fff', background: 'none', border: 'none', cursor: 'pointer' }} title="Voltar">◁</button>
+                <button onClick={goHome} style={{ fontSize: 14 * effZoom, color: '#fff', background: 'none', border: 'none', cursor: 'pointer' }} title="Home">○</button>
+                <button onClick={toggleRecents} style={{ fontSize: 14 * effZoom, color: '#fff', background: 'none', border: 'none', cursor: 'pointer' }} title="Recentes">□</button>
               </>
             )}
           </div>
+
+          {/* Painel de apps recentes */}
+          {showRecents && (
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'rgba(15,23,42,0.95)',
+                zIndex: 20,
+                padding: 16 * effZoom,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8 * effZoom,
+                overflowY: 'auto',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ color: '#e2e8f0', fontSize: 14 * effZoom }}>Recentes</strong>
+                <button
+                  onClick={() => setShowRecents(false)}
+                  style={{ background: 'none', border: 'none', color: '#e2e8f0', fontSize: 16 * effZoom, cursor: 'pointer' }}
+                >
+                  ×
+                </button>
+              </div>
+              {history.length === 0 && (
+                <span style={{ color: '#94a3b8', fontSize: 12 * effZoom }}>Nenhuma página recente.</span>
+              )}
+              {history.map(h => (
+                <button
+                  key={h}
+                  onClick={() => { setInputUrl(h); setUrl(h); setShowRecents(false); }}
+                  style={{
+                    textAlign: 'left',
+                    background: 'rgba(30,41,59,0.9)',
+                    border: 'none',
+                    borderRadius: 8,
+                    color: '#e2e8f0',
+                    padding: 8 * effZoom,
+                    fontSize: 11 * effZoom,
+                    cursor: 'pointer',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {h}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </main>
     </div>
