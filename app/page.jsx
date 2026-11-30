@@ -3,10 +3,30 @@
 import { useState, useRef, useEffect } from 'react';
 
 const DEVICES = {
-  'iPhone 14': { w: 390, h: 844, radius: 44, bezel: 12 },
+  // Apple
   'iPhone SE': { w: 375, h: 667, radius: 0, bezel: 8 },
+  'iPhone 12/13/14': { w: 390, h: 844, radius: 44, bezel: 12 },
+  'iPhone 14 Pro': { w: 393, h: 852, radius: 46, bezel: 12 },
+  'iPhone 14 Pro Max': { w: 430, h: 932, radius: 50, bezel: 12 },
+  'iPhone 15/15 Pro': { w: 393, h: 852, radius: 46, bezel: 12 },
+  'iPhone 15 Pro Max': { w: 430, h: 932, radius: 50, bezel: 12 },
+  // Google
+  'Pixel 5': { w: 393, h: 851, radius: 28, bezel: 10 },
   'Pixel 7': { w: 412, h: 915, radius: 32, bezel: 10 },
+  'Pixel 8': { w: 412, h: 915, radius: 32, bezel: 10 },
+  'Pixel 8 Pro': { w: 448, h: 998, radius: 34, bezel: 10 },
+  // Samsung
+  'Galaxy S21': { w: 360, h: 800, radius: 32, bezel: 9 },
   'Galaxy S23': { w: 360, h: 780, radius: 36, bezel: 9 },
+  'Galaxy S24': { w: 360, h: 780, radius: 36, bezel: 9 },
+  'Galaxy A54': { w: 412, h: 915, radius: 30, bezel: 9 },
+  // Motorola
+  'Moto G Power': { w: 412, h: 915, radius: 28, bezel: 9 },
+  'Moto Edge 40': { w: 393, h: 873, radius: 32, bezel: 9 },
+  // Xiaomi
+  'Redmi Note 12': { w: 393, h: 873, radius: 28, bezel: 9 },
+  'Xiaomi 13': { w: 414, h: 900, radius: 34, bezel: 9 },
+  // Tablet
   'iPad Mini': { w: 744, h: 1133, radius: 18, bezel: 10 },
 };
 
@@ -337,7 +357,7 @@ export default function Home() {
             title="preview"
           />
           {/* Notch simulado */}
-          {device.includes('iPhone') && (
+          {device.includes('iPhone') && device !== 'iPhone SE' && (
             <div
               style={{
                 position: 'absolute',
