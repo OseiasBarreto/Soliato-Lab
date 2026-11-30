@@ -31,7 +31,7 @@ const DEVICES = {
 };
 
 export default function Home() {
-  const [device, setDevice] = useState('iPhone 14');
+  const [device, setDevice] = useState('iPhone 12/13/14');
   const [orientation, setOrientation] = useState('portrait');
   const [zoom, setZoom] = useState(0.7);
   const [autoZoom, setAutoZoom] = useState(true);
@@ -117,7 +117,7 @@ export default function Home() {
     localStorage.removeItem('soliato-history');
   }
 
-  const d = DEVICES[device];
+  const d = DEVICES[device] || DEVICES['iPhone 12/13/14'];
   const w = orientation === 'portrait' ? d.w : d.h;
   const h = orientation === 'portrait' ? d.h : d.w;
   const pad = 32;
