@@ -209,18 +209,31 @@ export default function Home() {
   }
 
   function goBack() {
+    // Pede ao app dentro do iframe para voltar (funciona cross-origin via postMessage).
+    try {
+      iframeRef.current?.contentWindow?.postMessage({ type: 'soliato:back' }, '*');
+    } catch {}
+    // Fallback: histórico interno do Soliato Lab.
     if (navIndex > 0) {
       const ni = navIndex - 1;
       setNavIndex(ni);
       const u = navStack[ni];
       setInputUrl(u);
       setUrl(u);
-      return;
     }
-    // tenta o histórico real do iframe (só funciona se same-origin)
+  }
+
+  function goForward() {
     try {
-      iframeRef.current?.contentWindow?.history?.back();
+      iframeRef.current?.contentWindow?.postMessage({ type: 'soliato:forward' }, '*');
     } catch {}
+    if (navIndex < navStack.length - 1) {
+      const ni = navIndex + 1;
+      setNavIndex(ni);
+      const u = navStack[ni];
+      setInputUrl(u);
+      setUrl(u);
+    }
   }
 
   function goHome() {
@@ -299,18 +312,14 @@ export default function Home() {
           <div className="flex gap-1 mt-1">
             <button
               className="px-2 py-2 bg-slate-700 rounded"
-              onClick={() => {
-                try { iframeRef.current?.contentWindow?.history?.back(); } catch {}
-              }}
+              onClick={goBack}
               title="Voltar"
             >
               ←
             </button>
             <button
               className="px-2 py-2 bg-slate-700 rounded"
-              onClick={() => {
-                try { iframeRef.current?.contentWindow?.history?.forward(); } catch {}
-              }}
+              onClick={goForward}
               title="Avançar"
             >
               →
