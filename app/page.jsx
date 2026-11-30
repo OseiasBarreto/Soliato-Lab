@@ -329,7 +329,7 @@ export default function Home() {
             src={url}
             style={{
               width: w,
-              height: h,
+              height: h - 34,
               border: 'none',
               transform: `scale(${effZoom})`,
               transformOrigin: 'top left',
