@@ -17,7 +17,34 @@ export default function Home() {
   const [url, setUrl] = useState('http://127.0.0.1:3001');
   const [inputUrl, setInputUrl] = useState('http://127.0.0.1:3001');
   const [theme, setTheme] = useState('light');
+  const [history, setHistory] = useState([]);
+  const [favorites, setFavorites] = useState([]);
   const iframeRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      const h = JSON.parse(localStorage.getItem('soliato-history') || '[]');
+      const f = JSON.parse(localStorage.getItem('soliato-favorites') || '[]');
+      setHistory(h);
+      setFavorites(f);
+    } catch {}
+  }, []);
+
+  function addToHistory(u) {
+    setHistory(prev => {
+      const next = [u, ...prev.filter(x => x !== u)].slice(0, 20);
+      localStorage.setItem('soliato-history', JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function toggleFavorite(u) {
+    setFavorites(prev => {
+      const next = prev.includes(u) ? prev.filter(x => x !== u) : [u, ...prev];
+      localStorage.setItem('soliato-favorites', JSON.stringify(next));
+      return next;
+    });
+  }
 
   const d = DEVICES[device];
   const w = orientation === 'portrait' ? d.w : d.h;
@@ -27,6 +54,7 @@ export default function Home() {
     if (iframeRef.current) {
       iframeRef.current.src = url;
     }
+    if (url) addToHistory(url);
   }, [url]);
 
   function reload() {
@@ -118,7 +146,47 @@ export default function Home() {
               Ir
             </button>
           </div>
+          <button
+            className="mt-2 w-full py-1 text-xs bg-slate-700 rounded"
+            onClick={() => toggleFavorite(url)}
+          >
+            {favorites.includes(url) ? '★ Remover dos favoritos' : '☆ Adicionar aos favoritos'}
+          </button>
         </div>
+
+        {favorites.length > 0 && (
+          <div>
+            <label className="text-sm font-semibold">Favoritos</label>
+            <div className="flex flex-col gap-1 mt-1">
+              {favorites.map(f => (
+                <button
+                  key={f}
+                  className="text-xs text-left truncate bg-slate-800 hover:bg-slate-700 rounded p-1"
+                  onClick={() => { setInputUrl(f); setUrl(f); }}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {history.length > 0 && (
+          <div>
+            <label className="text-sm font-semibold">Histórico</label>
+            <div className="flex flex-col gap-1 mt-1 max-h-32 overflow-y-auto">
+              {history.map(h => (
+                <button
+                  key={h}
+                  className="text-xs text-left truncate bg-slate-800 hover:bg-slate-700 rounded p-1"
+                  onClick={() => { setInputUrl(h); setUrl(h); }}
+                >
+                  {h}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div>
           <label className="text-sm font-semibold">Tema</label>
