@@ -352,6 +352,42 @@ export default function Home() {
               }}
             />
           )}
+
+          {/* Barra de navegação do sistema (rodapé) */}
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 34 * effZoom,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 18 * effZoom,
+              background: 'rgba(0,0,0,0.55)',
+              backdropFilter: 'blur(6px)',
+              zIndex: 11,
+            }}
+          >
+            {device.includes('iPhone') ? (
+              <div
+                style={{
+                  width: 120 * effZoom,
+                  height: 4 * effZoom,
+                  borderRadius: 2 * effZoom,
+                  background: 'rgba(255,255,255,0.85)',
+                }}
+                title="Barra de gestos"
+              />
+            ) : (
+              <>
+                <span style={{ fontSize: 14 * effZoom, color: '#fff' }} title="Voltar">◁</span>
+                <span style={{ fontSize: 14 * effZoom, color: '#fff' }} title="Home">○</span>
+                <span style={{ fontSize: 14 * effZoom, color: '#fff' }} title="Recentes">□</span>
+              </>
+            )}
+          </div>
         </div>
       </main>
     </div>
