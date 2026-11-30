@@ -1,0 +1,178 @@
+'use client';
+
+import { useState, useRef, useEffect } from 'react';
+
+const DEVICES = {
+  'iPhone 14': { w: 390, h: 844, radius: 44, bezel: 12 },
+  'iPhone SE': { w: 375, h: 667, radius: 0, bezel: 8 },
+  'Pixel 7': { w: 412, h: 915, radius: 32, bezel: 10 },
+  'Galaxy S23': { w: 360, h: 780, radius: 36, bezel: 9 },
+  'iPad Mini': { w: 744, h: 1133, radius: 18, bezel: 10 },
+};
+
+export default function Home() {
+  const [device, setDevice] = useState('iPhone 14');
+  const [orientation, setOrientation] = useState('portrait');
+  const [zoom, setZoom] = useState(0.7);
+  const [url, setUrl] = useState('http://127.0.0.1:3001');
+  const [inputUrl, setInputUrl] = useState('http://127.0.0.1:3001');
+  const [theme, setTheme] = useState('light');
+  const iframeRef = useRef(null);
+
+  const d = DEVICES[device];
+  const w = orientation === 'portrait' ? d.w : d.h;
+  const h = orientation === 'portrait' ? d.h : d.w;
+
+  useEffect(() => {
+    if (iframeRef.current) {
+      iframeRef.current.src = url;
+    }
+  }, [url]);
+
+  function reload() {
+    if (iframeRef.current) iframeRef.current.src = iframeRef.current.src;
+  }
+
+  return (
+    <div className="flex h-screen">
+      {/* Painel de controles */}
+      <aside className="w-80 border-r border-slate-700 p-4 overflow-y-auto flex flex-col gap-4">
+        <h1 className="text-xl font-bold text-indigo-400">Soliato Lab</h1>
+        <p className="text-xs text-slate-400">Simulador mobile em tempo real</p>
+
+        <div>
+          <label className="text-sm font-semibold">Dispositivo</label>
+          <select
+            className="w-full mt-1 bg-slate-800 border border-slate-600 rounded p-2"
+            value={device}
+            onChange={e => setDevice(e.target.value)}
+          >
+            {Object.keys(DEVICES).map(k => (
+              <option key={k} value={k}>{k}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="text-sm font-semibold">Orientação</label>
+          <div className="flex gap-2 mt-1">
+            <button
+              className={`flex-1 py-2 rounded ${orientation === 'portrait' ? 'bg-indigo-600' : 'bg-slate-700'}`}
+              onClick={() => setOrientation('portrait')}
+            >
+              Retrato
+            </button>
+            <button
+              className={`flex-1 py-2 rounded ${orientation === 'landscape' ? 'bg-indigo-600' : 'bg-slate-700'}`}
+              onClick={() => setOrientation('landscape')}
+            >
+              Paisagem
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-sm font-semibold">Zoom: {Math.round(zoom * 100)}%</label>
+          <input
+            type="range"
+            min="0.3"
+            max="1.2"
+            step="0.05"
+            value={zoom}
+            onChange={e => setZoom(parseFloat(e.target.value))}
+            className="w-full mt-1"
+          />
+        </div>
+
+        <div>
+          <label className="text-sm font-semibold">URL de preview</label>
+          <input
+            className="w-full mt-1 bg-slate-800 border border-slate-600 rounded p-2 text-sm"
+            value={inputUrl}
+            onChange={e => setInputUrl(e.target.value)}
+          />
+          <button
+            className="mt-2 w-full py-2 bg-indigo-600 rounded font-semibold"
+            onClick={() => setUrl(inputUrl)}
+          >
+            Carregar
+          </button>
+        </div>
+
+        <div>
+          <label className="text-sm font-semibold">Tema</label>
+          <div className="flex gap-2 mt-1">
+            <button
+              className={`flex-1 py-2 rounded ${theme === 'light' ? 'bg-indigo-600' : 'bg-slate-700'}`}
+              onClick={() => setTheme('light')}
+            >
+              Claro
+            </button>
+            <button
+              className={`flex-1 py-2 rounded ${theme === 'dark' ? 'bg-indigo-600' : 'bg-slate-700'}`}
+              onClick={() => setTheme('dark')}
+            >
+              Escuro
+            </button>
+          </div>
+        </div>
+
+        <button
+          className="w-full py-2 bg-slate-700 rounded font-semibold"
+          onClick={reload}
+        >
+          Recarregar preview
+        </button>
+
+        <div className="mt-auto text-xs text-slate-500">
+          Preview: {url}
+        </div>
+      </aside>
+
+      {/* Área de preview */}
+      <main className="flex-1 flex items-center justify-center bg-slate-900 overflow-auto p-8">
+        <div
+          style={{
+            width: w * zoom,
+            height: h * zoom,
+            borderRadius: d.radius * zoom,
+            border: `${d.bezel * zoom}px solid #1f2937`,
+            boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)',
+            overflow: 'hidden',
+            background: theme === 'dark' ? '#0f172a' : '#ffffff',
+            position: 'relative',
+          }}
+        >
+          <iframe
+            ref={iframeRef}
+            src={url}
+            style={{
+              width: w,
+              height: h,
+              border: 'none',
+              transform: `scale(${zoom})`,
+              transformOrigin: 'top left',
+            }}
+            title="preview"
+          />
+          {/* Notch simulado */}
+          {device.includes('iPhone') && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 8 * zoom,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: 120 * zoom,
+                height: 30 * zoom,
+                background: '#000',
+                borderRadius: 20 * zoom,
+                zIndex: 10,
+              }}
+            />
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
