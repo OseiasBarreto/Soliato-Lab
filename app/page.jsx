@@ -38,6 +38,19 @@ export default function Home() {
     });
   }
 
+  function removeFromHistory(u) {
+    setHistory(prev => {
+      const next = prev.filter(x => x !== u);
+      localStorage.setItem('soliato-history', JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function clearHistory() {
+    setHistory([]);
+    localStorage.removeItem('soliato-history');
+  }
+
   function toggleFavorite(u) {
     setFavorites(prev => {
       const next = prev.includes(u) ? prev.filter(x => x !== u) : [u, ...prev];
@@ -159,13 +172,21 @@ export default function Home() {
             <label className="text-sm font-semibold">Favoritos</label>
             <div className="flex flex-col gap-1 mt-1">
               {favorites.map(f => (
-                <button
-                  key={f}
-                  className="text-xs text-left truncate bg-slate-800 hover:bg-slate-700 rounded p-1"
-                  onClick={() => { setInputUrl(f); setUrl(f); }}
-                >
-                  {f}
-                </button>
+                <div key={f} className="flex items-center gap-1">
+                  <button
+                    className="flex-1 text-xs text-left truncate bg-slate-800 hover:bg-slate-700 rounded p-1"
+                    onClick={() => { setInputUrl(f); setUrl(f); }}
+                  >
+                    {f}
+                  </button>
+                  <button
+                    className="px-2 py-1 text-xs bg-red-600 rounded"
+                    onClick={() => toggleFavorite(f)}
+                    title="Remover"
+                  >
+                    ×
+                  </button>
+                </div>
               ))}
             </div>
           </div>
@@ -176,15 +197,29 @@ export default function Home() {
             <label className="text-sm font-semibold">Histórico</label>
             <div className="flex flex-col gap-1 mt-1 max-h-32 overflow-y-auto">
               {history.map(h => (
-                <button
-                  key={h}
-                  className="text-xs text-left truncate bg-slate-800 hover:bg-slate-700 rounded p-1"
-                  onClick={() => { setInputUrl(h); setUrl(h); }}
-                >
-                  {h}
-                </button>
+                <div key={h} className="flex items-center gap-1">
+                  <button
+                    className="flex-1 text-xs text-left truncate bg-slate-800 hover:bg-slate-700 rounded p-1"
+                    onClick={() => { setInputUrl(h); setUrl(h); }}
+                  >
+                    {h}
+                  </button>
+                  <button
+                    className="px-2 py-1 text-xs bg-red-600 rounded"
+                    onClick={() => removeFromHistory(h)}
+                    title="Remover"
+                  >
+                    ×
+                  </button>
+                </div>
               ))}
             </div>
+            <button
+              className="mt-1 w-full py-1 text-xs bg-red-700 rounded"
+              onClick={clearHistory}
+            >
+              Limpar histórico
+            </button>
           </div>
         )}
 
