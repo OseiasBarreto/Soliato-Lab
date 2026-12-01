@@ -418,7 +418,7 @@ export default function Home() {
         )}
 
         <div>
-          <label className="text-sm font-semibold">Tema</label>
+          <label className="text-sm font-semibold">Tema do smartphone</label>
           <div className="flex gap-2 mt-1">
             <button
               className={`flex-1 py-2 rounded ${theme === 'light' ? 'bg-indigo-600' : 'bg-slate-700'}`}
