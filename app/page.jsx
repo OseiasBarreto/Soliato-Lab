@@ -552,8 +552,9 @@ export default function Home() {
             ref={iframeRef}
             src={url}
             style={{
-              width: w,
-              height: h - 34,
+              display: 'block',
+              width: w + 2,
+              height: h - 34 + 2,
               border: 'none',
               transform: `scale(${effZoom})`,
               transformOrigin: 'top left',
