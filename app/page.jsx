@@ -37,14 +37,7 @@ export default function Home() {
   const [autoZoom, setAutoZoom] = useState(true);
   const [avail, setAvail] = useState({ w: 800, h: 800 });
   const [showRecents, setShowRecents] = useState(false);
-  const [autoRotate, setAutoRotate] = useState(false);
   const [labTheme, setLabTheme] = useState('dark');
-  const [customCss, setCustomCss] = useState('');
-  const [showCss, setShowCss] = useState(false);
-  const [showConsole, setShowConsole] = useState(false);
-  const [logs, setLogs] = useState([]);
-  const [offline, setOffline] = useState(false);
-  const [throttle, setThrottle] = useState('off');
   const [favName, setFavName] = useState('');
   const [view, setView] = useState('preview'); // 'projects' | 'preview'
   const [projects, setProjects] = useState([]);
@@ -85,34 +78,6 @@ export default function Home() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-
-  // Rotação automática: acompanha a proporção da janela do navegador.
-  useEffect(() => {
-    if (!autoRotate) return;
-    function sync() {
-      setOrientation(window.innerWidth > window.innerHeight ? 'landscape' : 'portrait');
-    }
-    sync();
-    window.addEventListener('resize', sync);
-    return () => window.removeEventListener('resize', sync);
-  }, [autoRotate]);
-
-  // Recebe logs/erros enviados pelo app dentro do iframe.
-  useEffect(() => {
-    function onMsg(e) {
-      const d = e.data;
-      if (d && d.type === 'soliato:log') {
-        setLogs(prev => [...prev.slice(-99), { ...d, t: Date.now() }]);
-      }
-    }
-    window.addEventListener('message', onMsg);
-    return () => window.removeEventListener('message', onMsg);
-  }, []);
-
-  // Envia configurações (CSS, rede) para o app no iframe.
-  useEffect(() => {
-    sendConfig();
-  }, [customCss, offline, throttle, url]);
 
   useEffect(() => {
     try {
@@ -232,17 +197,6 @@ export default function Home() {
 
   function reload() {
     if (iframeRef.current) iframeRef.current.src = iframeRef.current.src;
-  }
-
-  function sendConfig() {
-    const win = iframeRef.current?.contentWindow;
-    if (!win) return;
-    const ms = throttle === '2g' ? 2000 : throttle === '3g' ? 800 : 0;
-    try {
-      win.postMessage({ type: 'soliato:css', css: customCss }, '*');
-      win.postMessage({ type: 'soliato:offline', offline }, '*');
-      win.postMessage({ type: 'soliato:throttle', ms }, '*');
-    } catch {}
   }
 
   function navigate(u) {
@@ -489,87 +443,20 @@ export default function Home() {
         </button>
 
         <div className="border-t border-slate-700 pt-3 flex flex-col gap-2">
-          <label className="text-sm font-semibold">Ferramentas</label>
-
-          <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
-              checked={autoRotate}
-              onChange={e => setAutoRotate(e.target.checked)}
-            />
-            Girar conforme a janela
-          </label>
-
+          <label className="text-sm font-semibold">Tema do Lab</label>
           <div className="flex gap-2">
             <button
-              className={`flex-1 py-1 text-xs rounded ${showCss ? 'bg-indigo-600' : 'bg-slate-700'}`}
-              onClick={() => setShowCss(v => !v)}
+              className={`flex-1 py-1 text-xs rounded ${labTheme === 'dark' ? 'bg-indigo-600' : 'bg-slate-700'}`}
+              onClick={() => setLabTheme('dark')}
             >
-              CSS
+              Escuro
             </button>
             <button
-              className={`flex-1 py-1 text-xs rounded ${showConsole ? 'bg-indigo-600' : 'bg-slate-700'}`}
-              onClick={() => setShowConsole(v => !v)}
+              className={`flex-1 py-1 text-xs rounded ${labTheme === 'light' ? 'bg-indigo-600' : 'bg-slate-700'}`}
+              onClick={() => setLabTheme('light')}
             >
-              Console ({logs.length})
+              Claro
             </button>
-          </div>
-
-          {showCss && (
-            <div className="flex flex-col gap-1">
-              <textarea
-                className="w-full h-24 bg-slate-900 border border-slate-600 rounded p-2 text-xs font-mono"
-                placeholder="CSS para injetar no app..."
-                value={customCss}
-                onChange={e => setCustomCss(e.target.value)}
-              />
-              <button
-                className="py-1 text-xs bg-indigo-600 rounded"
-                onClick={sendConfig}
-              >
-                Aplicar CSS
-              </button>
-            </div>
-          )}
-
-          <div>
-            <label className="text-xs text-slate-400">Rede (simulada)</label>
-            <select
-              className="w-full mt-1 bg-slate-800 border border-slate-600 rounded p-1 text-xs"
-              value={throttle}
-              onChange={e => setThrottle(e.target.value)}
-            >
-              <option value="off">Normal</option>
-              <option value="3g">3G — 800ms</option>
-              <option value="2g">2G — 2s</option>
-            </select>
-          </div>
-
-          <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
-              checked={offline}
-              onChange={e => setOffline(e.target.checked)}
-            />
-            Simular offline
-          </label>
-
-          <div>
-            <label className="text-xs text-slate-400">Tema do Lab</label>
-            <div className="flex gap-2 mt-1">
-              <button
-                className={`flex-1 py-1 text-xs rounded ${labTheme === 'dark' ? 'bg-indigo-600' : 'bg-slate-700'}`}
-                onClick={() => setLabTheme('dark')}
-              >
-                Escuro
-              </button>
-              <button
-                className={`flex-1 py-1 text-xs rounded ${labTheme === 'light' ? 'bg-indigo-600' : 'bg-slate-700'}`}
-                onClick={() => setLabTheme('light')}
-              >
-                Claro
-              </button>
-            </div>
           </div>
         </div>
 
@@ -664,7 +551,6 @@ export default function Home() {
           <iframe
             ref={iframeRef}
             src={url}
-            onLoad={sendConfig}
             style={{
               width: w,
               height: h - 34,
@@ -674,26 +560,6 @@ export default function Home() {
             }}
             title="preview"
           />
-          {/* Aviso de rede simulada */}
-          {offline && (
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                background: '#dc2626',
-                color: '#fff',
-                textAlign: 'center',
-                fontSize: 11 * effZoom,
-                padding: 2 * effZoom,
-                zIndex: 60,
-              }}
-            >
-              Sem conexão (simulado)
-            </div>
-          )}
-
           {/* Notch simulado */}
           {device.includes('iPhone') && device !== 'iPhone SE' && (
             <div
@@ -825,42 +691,6 @@ export default function Home() {
             </div>
           )}
         </div>
-        )}
-
-        {showConsole && (
-          <div className="fixed bottom-4 right-4 w-96 max-h-72 bg-black/90 text-slate-200 rounded-lg shadow-2xl z-[60] flex flex-col">
-            <div className="flex items-center justify-between px-2 py-1 border-b border-slate-700">
-              <strong className="text-xs">Console</strong>
-              <div className="flex gap-2">
-                <button
-                  className="text-xs text-slate-400 hover:text-white"
-                  onClick={() => setLogs([])}
-                >
-                  Limpar
-                </button>
-                <button
-                  className="text-xs text-slate-400 hover:text-white"
-                  onClick={() => setShowConsole(false)}
-                >
-                  ×
-                </button>
-              </div>
-            </div>
-            <div className="flex-1 overflow-y-auto p-2 font-mono text-[11px] flex flex-col gap-1">
-              {logs.length === 0 && (
-                <span className="text-slate-500">Nenhum log capturado.</span>
-              )}
-              {logs.map((l, i) => (
-                <div key={i} className={l.level === 'error' ? 'text-red-400' : 'text-slate-300'}>
-                  <span className="text-slate-500">{new Date(l.t).toLocaleTimeString()}</span>{' '}
-                  {l.message}
-                  {l.source && (
-                    <span className="text-slate-500"> — {l.source}:{l.line}</span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
         )}
       </main>
     </div>
