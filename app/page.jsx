@@ -37,6 +37,8 @@ export default function Home() {
   const [autoZoom, setAutoZoom] = useState(true);
   const [avail, setAvail] = useState({ w: 800, h: 800 });
   const [showRecents, setShowRecents] = useState(false);
+  const [presenting, setPresenting] = useState(false);
+  const [exitVisible, setExitVisible] = useState(false);
   const [labTheme, setLabTheme] = useState('dark');
   const [favName, setFavName] = useState('');
   const [view, setView] = useState('preview'); // 'projects' | 'preview'
@@ -78,6 +80,37 @@ export default function Home() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  // Esc sai do modo apresentação.
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key === 'Escape') setPresenting(false);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // No modo apresentação, o botão "Sair" some sozinho para não aparecer no print.
+  useEffect(() => {
+    if (!presenting) {
+      setExitVisible(false);
+      return;
+    }
+    let timer;
+    function show() {
+      setExitVisible(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setExitVisible(false), 2500);
+    }
+    show();
+    window.addEventListener('mousemove', show);
+    window.addEventListener('touchstart', show);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('mousemove', show);
+      window.removeEventListener('touchstart', show);
+    };
+  }, [presenting]);
 
   useEffect(() => {
     try {
@@ -254,6 +287,7 @@ export default function Home() {
       className="flex flex-col md:flex-row h-screen"
     >
       {/* Painel de controles */}
+      {!presenting && (
       <aside className="w-full md:w-80 border-b md:border-b-0 md:border-r border-slate-700 p-4 overflow-y-auto flex flex-col gap-4 max-h-[45vh] md:max-h-none shrink-0">
         <h1 className="text-xl font-bold text-indigo-400">Soliato Lab</h1>
         <p className="text-xs text-slate-400">Simulador mobile em tempo real</p>
@@ -464,6 +498,7 @@ export default function Home() {
           Preview: {url}
         </div>
       </aside>
+      )}
 
       {/* Área de preview / projetos */}
       <main ref={mainRef} className="flex-1 min-h-0 flex items-center justify-center bg-slate-900 overflow-auto p-4 md:p-8">
@@ -694,6 +729,25 @@ export default function Home() {
         </div>
         )}
       </main>
+
+      {/* Modo apresentação (esconde o painel e o endereço) */}
+      {!presenting ? (
+        <button
+          onClick={() => setPresenting(true)}
+          className="fixed top-4 right-4 z-[70] rounded-full border border-slate-600 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-200 backdrop-blur transition-colors hover:bg-slate-700"
+          title="Esconder o painel para print ou vídeo"
+        >
+          Apresentar
+        </button>
+      ) : (
+        <button
+          onClick={() => setPresenting(false)}
+          className={`fixed top-4 right-4 z-[70] rounded-full border border-white/20 bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition-opacity ${exitVisible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+          title="Sair (Esc)"
+        >
+          Sair (Esc)
+        </button>
+      )}
     </div>
   );
 }

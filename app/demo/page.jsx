@@ -94,11 +94,8 @@ export default function DemoSushi() {
         html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
       `}</style>
 
-      {/* Espaço para o notch / barra de status */}
-      <div className="h-10 bg-[#0b0b0c]" aria-hidden="true" />
-
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0b0c]/85 backdrop-blur">
+      {/* Header (o padding-top reserva o notch/barra de status) */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0b0c]/85 pt-10 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <a href="#top" className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#d8a24a]/50 text-[#d8a24a]">
